@@ -1,0 +1,11 @@
+{
+  "name": "Remix Remix Remix khoj",
+  "description": "KHOJ is an AI-powered humanitarian coordination platform that connects missing-person reports, found individuals, and unidentified patient cases through intelligent information analysis, potential case matching, and human-verified follow-up. Built to make identification and family reunification more coordinated, accessible, and responsible.",
+  "requestFramePermissions": [
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

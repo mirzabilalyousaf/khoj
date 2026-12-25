@@ -1,0 +1,325 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-display: "Manrope", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: var(--surface-canvas);
+  --color-panel: var(--surface-panel);
+  --color-subtle: var(--surface-subtle);
+  --color-navy: var(--surface-navy);
+  --color-sidebar: var(--surface-sidebar);
+  --color-ink: var(--text-ink);
+  --color-muted: var(--text-muted);
+  --color-line: var(--border-line);
+  --color-accent: var(--brand-teal);
+  --color-accent-hover: var(--brand-teal-hover);
+  --color-accent-soft: var(--brand-teal-soft);
+  --color-amber-warn: var(--semantic-amber);
+  --color-coral-crit: var(--semantic-coral);
+}
+
+/* KHOJ Response Platform Palette */
+:root {
+  --surface-canvas: #F6F7F6;
+  --surface-panel: #FFFFFF;
+  --surface-subtle: #EDF0EE;
+  --surface-navy: #122A2E;
+  --surface-sidebar: #122A2E;
+  --text-ink: #111F24;
+  --text-muted: #5A6A70;
+  --border-line: #E0E5E3;
+  --brand-teal: #176660;
+  --brand-teal-hover: #12534E;
+  --brand-teal-soft: #E8F3F1;
+  --semantic-amber: #B27328;
+  --semantic-coral: #B84C44;
+}
+
+.dark {
+  --surface-canvas: #0B1417;
+  --surface-panel: #111E23;
+  --surface-subtle: #182930;
+  --surface-navy: #091215;
+  --surface-sidebar: #0A1519;
+  --text-ink: #F1F3F2;
+  --text-muted: #93A7AE;
+  --border-line: #20333A;
+  --brand-teal: #49ACA7;
+  --brand-teal-hover: #62C0BB;
+  --brand-teal-soft: #153135;
+  --semantic-amber: #D99B52;
+  --semantic-coral: #DE7A72;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--text-ink);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--brand-teal);
+    outline-offset: 2px;
+  }
+}
+
+/* Calm architectural canvas */
+.bg-canvas-grid {
+  background-color: var(--surface-canvas);
+  background-image:
+    radial-gradient(ellipse 65% 38% at 86% -6%, color-mix(in srgb, var(--brand-teal) 5.5%, transparent), transparent 68%);
+  background-repeat: no-repeat;
+}
+
+/* Deep evergreen sidebar surface */
+.sidebar-surface {
+  background: linear-gradient(180deg, #163337 0%, #122A2E 60%, #0E2226 100%);
+}
+
+.dark .sidebar-surface {
+  background: linear-gradient(180deg, #0D1C21 0%, #0A1519 60%, #071013 100%);
+}
+
+/* Refined crisp focus for inputs, selects, and textareas */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--brand-teal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-teal) 14%, transparent);
+}
+
+/* Crisp primary action tactile response */
+.btn-primary-polish {
+  box-shadow: 0 1px 2px rgba(16, 32, 38, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms ease;
+}
+
+.btn-primary-polish:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--brand-teal) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.btn-primary-polish:active:not(:disabled) {
+  transform: translateY(0px);
+}
+
+/* Crisp custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-muted) 28%, transparent);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text-muted) 45%, transparent);
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Elevated interactive card surface */
+.kpi-card-surface {
+  box-shadow: 0 1px 2px rgba(16, 32, 38, 0.035), 0 4px 16px -8px rgba(16, 32, 38, 0.06);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 160ms ease;
+}
+
+.kpi-card-surface:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 26px -12px rgba(22, 50, 54, 0.16), 0 2px 6px rgba(16, 32, 38, 0.04);
+}
+
+.dark .kpi-card-surface {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.52);
+}
+
+.dark .kpi-card-surface:hover {
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(75, 174, 169, 0.24);
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes drawerInRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes drawerInLeft {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes livePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.45; }
+}
+
+@keyframes voiceWave {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes voiceGlowRing {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(185, 87, 79, 0.55); }
+  50% { box-shadow: 0 0 0 10px rgba(185, 87, 79, 0); }
+}
+
+.voice-wave-bar {
+  height: 14px;
+  transform-origin: bottom center;
+  animation: voiceWave 680ms ease-in-out infinite;
+}
+
+.voice-glow-ring {
+  animation: voiceGlowRing 1.4s ease-in-out infinite;
+}
+
+.interactive-tile {
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 160ms ease,
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms ease;
+}
+
+.interactive-tile:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brand-teal) 45%, var(--border-line));
+  box-shadow: 0 10px 24px -14px rgba(22, 50, 54, 0.25);
+}
+
+.interactive-tile:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.animate-panel {
+  animation: fadeSlideIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-drawer {
+  animation: drawerInRight 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+[dir="rtl"] .animate-drawer {
+  animation: drawerInLeft 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.live-dot-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+.leaflet-container {
+  font-family: var(--font-sans) !important;
+  background: var(--surface-subtle) !important;
+  z-index: 10;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--surface-panel) !important;
+  color: var(--text-ink) !important;
+  border: 1px solid var(--border-line);
+}
+
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+@keyframes shimmerSlide {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--surface-subtle) 25%,
+    color-mix(in srgb, var(--surface-panel) 65%, var(--surface-subtle)) 50%,
+    var(--surface-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerSlide 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-panel,
+  .animate-drawer,
+  .live-dot-ring::after,
+  .voice-wave-bar,
+  .voice-glow-ring,
+  .skeleton-shimmer {
+    animation: none !important;
+  }
+  .kpi-card-surface:hover,
+  .interactive-tile:hover,
+  .interactive-tile:active {
+    transform: none;
+  }
+}
+
+@media print {
+  html, body, .bg-canvas-grid {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #111827 !important;
+  }
+  aside, header, footer, .print-hide {
+    display: none !important;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .kpi-card-surface {
+    box-shadow: none !important;
+    border-color: #D1D5DB !important;
+    break-inside: avoid;
+  }
+}

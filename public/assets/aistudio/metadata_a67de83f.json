@@ -1,0 +1,6 @@
+{
+  "name": "KHOJ — Coordination & Intelligence Platform",
+  "description": "Human-supervised, uncertainty-aware Agentic AI decision-support and coordination platform for missing-person response.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
