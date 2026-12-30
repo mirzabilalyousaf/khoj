@@ -701,8 +701,8 @@ export function SightingFinderPanel({
                           ? `AI تصویری نشانیاں (${photoResult.analysis.model})`
                           : `Visual Cues Detected (${photoResult.analysis.model})`
                         : lang === 'ur'
-                          ? 'رنگوں اور تفصیل سے تلاش'
-                          : 'Color & Clue Match'}
+                          ? 'رنگوں اور تفصیل سے تلاش (بغیر لائیو AI)'
+                          : 'Color & Clue Match (deterministic fallback)'}
                     </span>
                   </span>
                   {photoResult.analysis.estimatedAgeBand && (
@@ -780,7 +780,7 @@ export function SightingFinderPanel({
                                     : 'bg-subtle text-muted'
                               }`}
                             >
-                              {m.score}% {lang === 'ur' ? 'مماثلت' : 'match'}
+                              {m.score}% {lang === 'ur' ? 'نشانیاں مماثل' : 'clue overlap'}
                             </span>
                             {m.isProtectedMinor && (
                               <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-amber-warn">

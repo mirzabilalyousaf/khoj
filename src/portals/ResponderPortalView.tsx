@@ -1467,7 +1467,7 @@ export function ResponderPortalView({
                     </div>
                     <div className="md:col-span-6 rounded-xl border border-line bg-panel p-5 space-y-3 kpi-card-surface">
                       <div className="flex items-baseline justify-between gap-2">
-                        <h2 className="text-xs font-semibold text-ink">Uncertainty confidence matrix</h2>
+                        <h2 className="text-xs font-semibold text-ink">Evidence verification matrix</h2>
                         <span className="text-[11px] text-muted">Click any cell to resolve</span>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">

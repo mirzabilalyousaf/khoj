@@ -323,7 +323,7 @@ export function AgentStudioPanel({
           <div>
             <h2 className="text-base font-semibold text-ink">Multi-Model Agentic Intelligence Studio</h2>
             <p className="text-xs text-muted mt-0.5">
-              {anyConfigured ? 'Live provider ready' : 'Awaiting server API key'} · Typed state-graph with per-agent model routing and schema validation. Outputs stay advisory until human review.
+              {anyConfigured ? 'API key configured (live calls depend on provider quota/billing)' : 'Awaiting server API key'} · Typed state-graph with per-agent model routing and schema validation. Outputs stay advisory until human review.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

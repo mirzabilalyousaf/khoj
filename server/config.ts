@@ -30,6 +30,14 @@ const fallbackProvider: AIProviderName | null =
     ? rawFallbackProvider
     : null;
 
+function sanitizeModelName(raw: string | undefined, fallback: string): string {
+  const val = (raw || '').trim();
+  if (!val) return fallback;
+  // Defensively reject key-like tokens or invalid identifiers so secrets can never leak via /health
+  if (!/^[a-z0-9][a-z0-9._-]{2,63}$/.test(val)) return fallback;
+  return val;
+}
+
 export const CONFIG = {
   environment,
   isProd: environment === 'production',
@@ -49,15 +57,15 @@ export const CONFIG = {
     maxRetries: parseIntSafe(rawEnv.AI_MAX_RETRIES, 2, 0, 4),
     fallbackEnabled,
     fallbackProvider,
-    fallbackModel: rawEnv.AI_FALLBACK_MODEL?.trim() || '',
+    fallbackModel: sanitizeModelName(rawEnv.AI_FALLBACK_MODEL, ''),
     gemini: {
       apiKey: geminiKey && geminiKey !== 'MY_GEMINI_API_KEY' ? geminiKey : '',
-      model: rawEnv.GEMINI_MODEL?.trim() || 'gemini-helium',
+      model: sanitizeModelName(rawEnv.GEMINI_MODEL, 'gemini-helium'),
     },
     deepseek: {
       apiKey: deepseekKey,
       baseUrl: (rawEnv.DEEPSEEK_BASE_URL?.trim() || 'https://api.deepseek.com').replace(/\/+$/, ''),
-      model: rawEnv.DEEPSEEK_MODEL?.trim() || 'deepseek-chat',
+      model: sanitizeModelName(rawEnv.DEEPSEEK_MODEL, 'deepseek-chat'),
     },
   },
   maxUploadBytes: 5 * 1024 * 1024, // 5 MB

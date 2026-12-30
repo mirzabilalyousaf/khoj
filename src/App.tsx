@@ -141,29 +141,13 @@ function roleDisplay(role: string): string {
 
 function KhojHexMark() {
   return (
-    <svg
-      width="34"
-      height="34"
-      viewBox="0 0 36 36"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <path
-        d="M18 2.5L31.5 10.25V25.75L18 33.5L4.5 25.75V10.25L18 2.5Z"
-        stroke="#64C2BD"
-        strokeWidth="2.1"
-        fill="#1F4549"
-      />
-      <path
-        d="M18 8.5L26 13.1V22.9L18 27.5L10 22.9V13.1L18 8.5Z"
-        stroke="#8BD6D2"
-        strokeWidth="1.5"
-        fill="#163236"
-      />
-      <circle cx="18" cy="18" r="2.75" fill="#64C2BD" />
-    </svg>
+    <img
+      src="/assets/aistudio/KHOJ_Find_Connect_Reunite_Logo_8322c05a.png"
+      alt="KHOJ — Find, Connect, Reunite"
+      width="36"
+      height="36"
+      className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain p-0.5"
+    />
   );
 }
 

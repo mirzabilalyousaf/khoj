@@ -917,6 +917,24 @@ export function PosterGeneratorModal({ open, onClose, caseData, lang = 'en' }: P
 
               {socialKit && (
                 <div className="space-y-3 pt-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-semibold ${
+                        socialKit.usedAi
+                          ? 'border-accent/35 bg-accent-soft text-accent'
+                          : 'border-amber-warn/35 bg-amber-warn/10 text-amber-warn'
+                      }`}
+                    >
+                      {socialKit.usedAi
+                        ? `Live AI · ${socialKit.model || 'Gemini'}`
+                        : lang === 'ur'
+                          ? 'ٹیمپلیٹ فال بیک (لائیو AI دستیاب نہیں)'
+                          : 'Template fallback (no live AI)'}
+                    </span>
+                    <span className="text-muted">
+                      {lang === 'ur' ? 'انسانی جائزہ لازمی ہے' : 'Human review required before posting'}
+                    </span>
+                  </div>
                   <textarea
                     rows={5}
                     value={socialCaption}

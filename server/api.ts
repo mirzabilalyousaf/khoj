@@ -58,6 +58,11 @@ import {
   type DuplicateCandidate,
 } from './duplicates.ts';
 import {
+  callPythonAgents,
+  callPythonService,
+  getPythonEngineStatus,
+} from './pythonBridge.ts';
+import {
   OFFICIAL_SOCIAL_CHANNELS,
   buildAnnouncementTemplate,
   evaluateAnnouncementPrivacyChecks,
@@ -346,6 +351,12 @@ export function createApiRouter(): express.Router {
       demoAccountsEnabled: CONFIG.enableDemoAccounts,
       needsBootstrap: adminCount === 0,
     });
+  });
+
+  // Live Python /agents/ & /python_backend/ engine readiness (no secrets exposed)
+  router.get('/python/status', async (_req, res) => {
+    const status = await getPythonEngineStatus();
+    sendOk(res, status);
   });
 
   // ── AUTHENTICATION ──────────────────────────────────────────────────────────
@@ -4182,6 +4193,7 @@ export function createApiRouter(): express.Router {
         provider: z.enum(['gemini', 'deepseek']).optional(),
         model: z.string().max(80).optional(),
         consensusMode: z.boolean().optional(),
+        engine: z.enum(['node', 'python']).optional(),
         agentRouting: z
           .object({
             intake: routeNodeSchema,
@@ -4192,18 +4204,39 @@ export function createApiRouter(): express.Router {
       })
       .safeParse(req.body || {});
     const triggerType: AgentTrigger = parsed.success ? parsed.data.triggerType : 'manual_reassessment';
+    const usePython =
+      (parsed.success && parsed.data.engine === 'python') ||
+      (process.env.USE_PYTHON_AGENTS === 'true' && !(parsed.success && parsed.data.engine === 'node'));
 
     try {
-      const result = await runAgentWorkflow(db, {
-        caseId: req.params.caseId,
-        triggerType,
-        actor: user,
-        requestId: (req as RequestWithAuth).requestId,
-        preferredProvider: parsed.success ? parsed.data.provider : undefined,
-        preferredModel: parsed.success ? parsed.data.model : undefined,
-        consensusMode: parsed.success ? Boolean(parsed.data.consensusMode) : false,
-        agentRouting: parsed.success ? (parsed.data.agentRouting as AgentRoutingConfig | undefined) : undefined,
-      });
+      const result = usePython
+        ? await callPythonAgents<any>({
+            action: 'run_workflow',
+            databasePath: CONFIG.databasePath,
+            caseId: req.params.caseId,
+            triggerType,
+            actor: user,
+            requestId: (req as RequestWithAuth).requestId,
+            preferredProvider: parsed.success ? parsed.data.provider : undefined,
+            preferredModel: parsed.success ? parsed.data.model : undefined,
+            consensusMode: parsed.success ? Boolean(parsed.data.consensusMode) : false,
+            agentRouting: parsed.success ? parsed.data.agentRouting : undefined,
+          }).then((pyRes) => {
+            if (!pyRes.ok || !pyRes.data) {
+              throw new ProviderError('python', pyRes.error?.code || 'PYTHON_AGENT_ERROR', pyRes.error?.message || 'Python agent workflow failed.');
+            }
+            return pyRes.data;
+          })
+        : await runAgentWorkflow(db, {
+            caseId: req.params.caseId,
+            triggerType,
+            actor: user,
+            requestId: (req as RequestWithAuth).requestId,
+            preferredProvider: parsed.success ? parsed.data.provider : undefined,
+            preferredModel: parsed.success ? parsed.data.model : undefined,
+            consensusMode: parsed.success ? Boolean(parsed.data.consensusMode) : false,
+            agentRouting: parsed.success ? (parsed.data.agentRouting as AgentRoutingConfig | undefined) : undefined,
+          });
 
       if (result.status === 'failed') {
         sendError(
@@ -4376,22 +4409,43 @@ export function createApiRouter(): express.Router {
           .optional(),
         provider: z.enum(['gemini', 'deepseek']).optional(),
         model: z.string().max(80).optional(),
+        engine: z.enum(['node', 'python']).optional(),
       })
       .safeParse(req.body);
     if (!parsed.success) {
       sendError(res, 400, 'VALIDATION_ERROR', 'Please enter a valid question (3–1200 characters).');
       return;
     }
+    const usePython =
+      parsed.data.engine === 'python' ||
+      (process.env.USE_PYTHON_AGENTS === 'true' && parsed.data.engine !== 'node');
     try {
-      const result = await runCaseCopilot(db, {
-        caseId: req.params.caseId,
-        question: parsed.data.question.trim(),
-        history: parsed.data.history,
-        preferredProvider: parsed.data.provider,
-        preferredModel: parsed.data.model,
-        actor: user,
-        requestId: (req as RequestWithAuth).requestId,
-      });
+      const result = usePython
+        ? await callPythonAgents<any>({
+            action: 'case_copilot',
+            databasePath: CONFIG.databasePath,
+            caseId: req.params.caseId,
+            question: parsed.data.question.trim(),
+            history: parsed.data.history,
+            preferredProvider: parsed.data.provider,
+            preferredModel: parsed.data.model,
+            actor: user,
+            requestId: (req as RequestWithAuth).requestId,
+          }).then((pyRes) => {
+            if (!pyRes.ok || !pyRes.data) {
+              throw new ProviderError(pyRes.error?.provider || 'python', pyRes.error?.code || 'COPILOT_FAILED', pyRes.error?.message || 'Python case copilot failed.');
+            }
+            return pyRes.data;
+          })
+        : await runCaseCopilot(db, {
+            caseId: req.params.caseId,
+            question: parsed.data.question.trim(),
+            history: parsed.data.history,
+            preferredProvider: parsed.data.provider,
+            preferredModel: parsed.data.model,
+            actor: user,
+            requestId: (req as RequestWithAuth).requestId,
+          });
       sendOk(res, result);
     } catch (err) {
       const code = err instanceof ProviderError ? err.code : 'COPILOT_FAILED';
@@ -4749,7 +4803,7 @@ export function createApiRouter(): express.Router {
 
   // ── DUPLICATE CASE & PHOTO MATCH DETECTION ──────────────────────────────────
 
-  router.post('/public/reports/check-duplicates', publicLimiter, (req, res) => {
+  router.post('/public/reports/check-duplicates', publicLimiter, async (req, res) => {
     const parsed = z
       .object({
         personName: z.string().trim().max(120).optional(),
@@ -4795,7 +4849,16 @@ export function createApiRouter(): express.Router {
       createdAt: r.created_at,
     }));
 
-    const matches = findDuplicateMatches(parsed.data, candidates);
+    const pyResult = await callPythonService<ReturnType<typeof findDuplicateMatches>>({
+      action: 'check_duplicates',
+      input: parsed.data,
+      candidates,
+    });
+    const matches = pyResult.ok && Array.isArray(pyResult.data)
+      ? pyResult.data
+      : findDuplicateMatches(parsed.data, candidates);
+    const matchingEngine = pyResult.ok && Array.isArray(pyResult.data) ? 'python' : 'node_fallback';
+
     // Privacy-minimized output: never expose names of minors, reporter contacts, coordinates, or private IDs
     const minimized = matches.map((m) => {
       const meta = metaByRef.get(m.reference) || { category: 'missing_person', reportType: 'missing' as const };
@@ -4819,6 +4882,7 @@ export function createApiRouter(): express.Router {
     sendOk(res, {
       hasPossibleMatch: minimized.length > 0,
       count: minimized.length,
+      engine: matchingEngine,
       matches: minimized,
     });
   });
